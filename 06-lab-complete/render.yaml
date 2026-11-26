@@ -12,13 +12,4 @@ services:
       - key: AGENT_API_KEY
         generateValue: true
       - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: k5-day14-l3b-agent-cache
-          property: connectionString
-
-  - type: keyvalue
-    name: k5-day14-l3b-agent-cache
-    plan: free
-    region: singapore
-    ipAllowList: []
+        sync: false

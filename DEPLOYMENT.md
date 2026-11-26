@@ -7,7 +7,11 @@
 - **Blueprint Path** `06-lab-complete/render.yaml`
 - **URL public** Chờ triển khai và xác minh
 
-Blueprint khai báo web service Docker và Key Value tương thích Redis, cả hai dùng gói Free tại Singapore. Sau khi mã agent đã sẵn sàng và có trên GitHub, tạo Blueprint trên Render, chọn repo và nhập Blueprint Path ở trên. [Blueprint của lab](06-lab-complete/render.yaml) · [Hướng dẫn Render](https://render.com/docs/infrastructure-as-code)
+Blueprint khai báo web service Docker gói Free và dùng lại Render Key Value hiện có. Render giới hạn mỗi workspace ở một Key Value gói Free. Khi tạo Blueprint, chọn repo và nhập Blueprint Path ở trên. [Blueprint của lab](06-lab-complete/render.yaml) · [Giới hạn gói Free](https://render.com/docs/free#free-key-value)
+
+1. Mở Key Value hiện có trong cùng workspace trên Render. Xem **Region** và lấy **Internal URL** trong menu **Connect**.
+2. Đặt `region` trong `06-lab-complete/render.yaml` theo region của Key Value. Blueprint hiện đặt `singapore`. Push cấu hình lên nhánh mà Blueprint đang theo dõi. [Kết nối nội bộ Render Key Value](https://render.com/docs/key-value#connect-to-your-key-value-instance)
+3. Sync lại Blueprint. Nếu Render hỏi `REDIS_URL` khi tạo, nhập Internal URL. Nếu đang sync lại một Blueprint đã tạo, đặt `REDIS_URL` trong tab **Environment** của web service rồi chọn **Save and deploy**. [Biến môi trường Blueprint](https://render.com/docs/blueprint-spec#prompting-for-secret-values) · [Cài đặt biến môi trường Render](https://render.com/docs/configure-environment-variables)
 
 ## Biến môi trường trong Blueprint
 
@@ -15,7 +19,7 @@ Blueprint khai báo web service Docker và Key Value tương thích Redis, cả 
 |---|---|
 | `ENVIRONMENT` | `production` |
 | `AGENT_API_KEY` | Render sinh ngẫu nhiên qua `generateValue: true` |
-| `REDIS_URL` | URL kết nối nội bộ từ Render Key Value |
+| `REDIS_URL` | Internal URL của Render Key Value hiện có, nhập trên Render qua `sync: false` hoặc tab **Environment** |
 
 ## Kiểm tra sau triển khai
 

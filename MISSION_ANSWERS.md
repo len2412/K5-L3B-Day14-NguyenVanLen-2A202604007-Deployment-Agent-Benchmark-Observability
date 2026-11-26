@@ -145,7 +145,7 @@ Cả hai yêu cầu qua Nginx đều trả `200 OK`. `/health` báo `status: ok`
 
 ### Exercise 3.2: Deploy trên Render
 
-Chọn Render để triển khai agent trong `06-lab-complete/`. [Blueprint](06-lab-complete/render.yaml) khai báo một web service Docker và một dịch vụ Key Value tương thích Redis, cùng dùng gói Free ở Singapore. Render tạo `AGENT_API_KEY` và gán kết nối nội bộ của Key Value vào `REDIS_URL`.
+Chọn Render để triển khai agent trong `06-lab-complete/`. Blueprint khai báo web service Docker gói Free và dùng lại dịch vụ Key Value cùng workspace, cùng region. Render tạo `AGENT_API_KEY` và `REDIS_URL` được nhập trên Render bằng Internal URL của Key Value. [Blueprint](06-lab-complete/render.yaml) · [Hướng dẫn kết nối Render Key Value](https://render.com/docs/key-value#connect-to-your-key-value-instance)
 
 URL public và bằng chứng kiểm tra sẽ được bổ sung sau khi agent Part 6 được triển khai. [Lệnh kiểm tra và các ảnh cần lưu](DEPLOYMENT.md)
 
@@ -154,7 +154,7 @@ URL public và bằng chứng kiểm tra sẽ được bổ sung sau khi agent P
 | Tiêu chí | Railway | Render |
 |---|---|---|
 | Đóng gói agent Part 6 | `railway.toml` cấu hình từng service bằng các mục `[build]` và `[deploy]`. Theo yêu cầu lab, `builder = "DOCKERFILE"` dùng Dockerfile của agent. | `render.yaml` khai báo một Blueprint với danh sách `services`. Web service dùng `runtime: docker` và `rootDir: 06-lab-complete` để build Dockerfile của agent. |
-| Redis và API key | Thêm Redis vào project Railway, rồi đặt `REDIS_URL` và `AGENT_API_KEY` trong biến của service agent. | Blueprint khai báo Key Value cạnh web service, lấy URL nội bộ qua `fromService` và sinh `AGENT_API_KEY` bằng `generateValue: true`. |
+| Redis và API key | Thêm Redis vào project Railway, rồi đặt `REDIS_URL` và `AGENT_API_KEY` trong biến của service agent. | Blueprint dùng `sync: false` cho `REDIS_URL` để nhập URL nội bộ của Key Value trên Render, và sinh `AGENT_API_KEY` bằng `generateValue: true`. |
 | Kiểm tra trạng thái | Đặt `healthcheckPath = "/health"` trong `[deploy]`. | Đặt `healthCheckPath: /health` trong định nghĩa web service. Cả hai gọi cùng endpoint để kiểm tra agent phản hồi. |
 
 [Yêu cầu cấu hình Part 6](06-lab-complete/README.md#script-chấm-dựa-vào-những-tiêu-chí-dưới-đây) · [Render Blueprint YAML Reference](https://render.com/docs/blueprint-spec)
@@ -346,6 +346,7 @@ Sau khi kiểm tra, Codex tắt stack bằng `docker compose -p k5-day14-scaling
 - **Exercise 1.3** — Đã nhờ Codex điền bảng so sánh. Codex đối chiếu `develop/app.py`, `production/app.py` và `production/config.py` để mô tả cấu hình, kiểm tra trạng thái, ghi log và quá trình tắt. Phần tự kiểm tra của học viên sẽ được bổ sung sau khi đối chiếu lại với mã nguồn.
 - **Exercise 2.4** — Học viên tự chạy hai lệnh `curl` qua Nginx và cung cấp kết quả thực tế. Codex dựa vào cấu hình Compose và Nginx để vẽ sơ đồ, rồi định dạng lại hai phản hồi trong báo cáo.
 - **Part 3** — Học viên chọn Render. Codex đọc yêu cầu lab và tài liệu Render để chuẩn bị Blueprint, so sánh cấu hình hai nền tảng và mô tả pipeline Cloud Run. Phần kiểm tra URL public và ảnh chụp sẽ được bổ sung sau deploy.
+- **CP6** — Học viên cung cấp lỗi sync do workspace đã chạm giới hạn Key Value gói Free. Codex đối chiếu tài liệu Render, sửa Blueprint để nhận URL của Key Value sẵn có qua biến môi trường và cập nhật hướng dẫn triển khai. Học viên sẽ kiểm tra lại khi sync Blueprint trên Render.
 - **CP2 và CP3** — Học viên cung cấp số đo Docker. Codex tính mức giảm kích thước, đọc mã ví dụ CP3 và chạy hai agent trên loopback bằng Python 3.11 trên Windows với hai cổng tạm. Codex thực hiện các yêu cầu bằng `curl`, chạy vòng lặp 20 lần, kiểm tra các mã HTTP và trích kết quả vào báo cáo. JWT và API key được giữ ngoài báo cáo.
 - **Exercise 5.1** — Học viên chạy `curl -i` cho `/health` và `/ready` rồi cung cấp kết quả. Codex đối chiếu mã nguồn để giải thích liveness, readiness và bộ đếm yêu cầu, sau đó đưa hai phản hồi vào báo cáo.
 - **Exercise 5.2–5.5** — Codex đọc mã mẫu, chạy thử `SIGTERM` trong container Linux, khởi động stack ba replica, gửi request kiểm tra round-robin, chạy `test_stateless.py` và kiểm tra lịch sử Redis sau khi dừng một replica.
