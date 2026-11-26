@@ -147,7 +147,7 @@ Cả hai yêu cầu qua Nginx đều trả `200 OK`. `/health` báo `status: ok`
 
 Chọn Render để triển khai agent trong `06-lab-complete/`. Blueprint khai báo web service Docker gói Free và dùng lại dịch vụ Key Value cùng workspace, cùng region. Render tạo `AGENT_API_KEY` và `REDIS_URL` được nhập trên Render bằng Internal URL của Key Value. [Blueprint](06-lab-complete/render.yaml) · [Hướng dẫn kết nối Render Key Value](https://render.com/docs/key-value#connect-to-your-key-value-instance)
 
-URL public và bằng chứng kiểm tra sẽ được bổ sung sau khi agent Part 6 được triển khai. [Lệnh kiểm tra và các ảnh cần lưu](DEPLOYMENT.md)
+URL public của agent Part 6 là `https://k5-day14-l3b-agent.onrender.com`. Sau khi cấu hình Redis, kiểm tra trên Render ghi nhận `/health` trả `200`, `/ready` trả `200` với `{"ready":true}`, `/ask` thiếu khóa trả `401`, và `/ask` có khóa hợp lệ trả `200`. [URL public](https://k5-day14-l3b-agent.onrender.com) · [Kết quả và lệnh kiểm tra](DEPLOYMENT.md)
 
 **So sánh `railway.toml` và `render.yaml`**
 
@@ -340,6 +340,29 @@ Lịch sử có đủ 5 tin nhắn `user` và 5 tin nhắn `assistant` theo th�
 
 Sau khi kiểm tra, Codex tắt stack bằng `docker compose -p k5-day14-scaling down` để trả cổng `8080`.
 
+## Part 6: Final Project (CP5)
+
+Codex chạy `python check_production_ready.py` trong `06-lab-complete/` với Python 3.11 trên Ubuntu WSL2 và Docker Desktop. Checker tự khởi động Redis tạm. Image build được đo ở `273 MB`; request đang xử lý vẫn trả `200` khi gửi `SIGTERM`, và `docker stop` hoàn tất sau `0.6s` với exit code `0`.
+
+```text
+  📋 Checklist Deliverable
+     ✅ Dockerfile (multi-stage, < 500 MB)
+     ✅ docker-compose.yml (agent + redis)
+     ✅ .dockerignore
+     ✅ Health check endpoint (GET /health)
+     ✅ Readiness endpoint (GET /ready)
+     ✅ API Key authentication
+     ✅ Rate limiting
+     ✅ Cost guard
+     ✅ Config từ environment variables
+     ✅ Structured logging
+     ✅ Graceful shutdown
+     ✅ Public URL ready (Railway / Render config)
+----------------------------------------------------------------
+  Result: 12/12 tiêu chí đạt · 42/42 checks passed
+  🎉 PASS 12/12 — PRODUCTION READY! Deploy nào!
+```
+
 ## AI log
 
 - **Exercise 1.1** — Đã nhờ Codex đọc hai bản develop và production, giải thích các anti-pattern và dẫn dòng mã tương ứng. Codex đối chiếu bằng cách đọc mã nguồn. Phần tự kiểm tra và chỉnh sửa của học viên sẽ được bổ sung sau khi đối chiếu lại các dòng đã dẫn.
@@ -347,6 +370,8 @@ Sau khi kiểm tra, Codex tắt stack bằng `docker compose -p k5-day14-scaling
 - **Exercise 2.4** — Học viên tự chạy hai lệnh `curl` qua Nginx và cung cấp kết quả thực tế. Codex dựa vào cấu hình Compose và Nginx để vẽ sơ đồ, rồi định dạng lại hai phản hồi trong báo cáo.
 - **Part 3** — Học viên chọn Render. Codex đọc yêu cầu lab và tài liệu Render để chuẩn bị Blueprint, so sánh cấu hình hai nền tảng và mô tả pipeline Cloud Run. Phần kiểm tra URL public và ảnh chụp sẽ được bổ sung sau deploy.
 - **CP6** — Học viên cung cấp lỗi sync do workspace đã chạm giới hạn Key Value gói Free. Codex đối chiếu tài liệu Render, sửa Blueprint để nhận URL của Key Value sẵn có qua biến môi trường và cập nhật hướng dẫn triển khai. Học viên sẽ kiểm tra lại khi sync Blueprint trên Render.
+- **CP6 sau deploy** — Học viên cung cấp Internal URL của Key Value. Codex chạy lại bốn phép thử qua URL public, xác minh đầy đủ kết quả `200 / 200 / 401 / 200` và ghi vào `DEPLOYMENT.md`. Học viên sẽ bổ sung ảnh từ dashboard và ảnh kết quả.
 - **CP2 và CP3** — Học viên cung cấp số đo Docker. Codex tính mức giảm kích thước, đọc mã ví dụ CP3 và chạy hai agent trên loopback bằng Python 3.11 trên Windows với hai cổng tạm. Codex thực hiện các yêu cầu bằng `curl`, chạy vòng lặp 20 lần, kiểm tra các mã HTTP và trích kết quả vào báo cáo. JWT và API key được giữ ngoài báo cáo.
 - **Exercise 5.1** — Học viên chạy `curl -i` cho `/health` và `/ready` rồi cung cấp kết quả. Codex đối chiếu mã nguồn để giải thích liveness, readiness và bộ đếm yêu cầu, sau đó đưa hai phản hồi vào báo cáo.
 - **Exercise 5.2–5.5** — Codex đọc mã mẫu, chạy thử `SIGTERM` trong container Linux, khởi động stack ba replica, gửi request kiểm tra round-robin, chạy `test_stateless.py` và kiểm tra lịch sử Redis sau khi dừng một replica.
+- **CP5** — Codex cài thư viện từ `requirements.txt` vào môi trường Python 3.11 tạm trong WSL2, chạy checker đầy đủ với Docker Desktop và đưa nguyên checklist từ lần chạy đạt `PASS 12/12` vào báo cáo. Học viên có thể chạy lại checker trong `06-lab-complete/` để tự đối chiếu.
