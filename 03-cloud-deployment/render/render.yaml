@@ -44,7 +44,9 @@ services:
   # ──────────────────────────────────────
   - type: redis
     name: agent-cache
+    region: singapore
     plan: free
+    ipAllowList: []
     maxmemoryPolicy: allkeys-lru
 
 # ============================================================
